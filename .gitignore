@@ -1,0 +1,13 @@
+/build
+node_modules
+.env.local
+# Agent files the Convex CLI writes into a project on its own.
+examples/convex/.agents
+examples/convex/AGENTS.md
+examples/convex/skills-lock.json
+examples/convex/convex/_generated/ai
+packages/*/wasm
+packages/*/dist
+packages/*/NOTICE
+packages/*/LICENSE-*
+packages/*/THIRD-PARTY-LICENSES.md

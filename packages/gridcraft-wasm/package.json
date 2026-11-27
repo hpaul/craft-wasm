@@ -1,0 +1,41 @@
+{
+  "name": "gridcraft-wasm",
+  "version": "0.19.1-0",
+  "description": "Headless GridCraft spreadsheet engine in WebAssembly: open XLSX, run commands, recalculate, save. Unofficial.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./convex": {
+      "types": "./dist/convex.d.ts",
+      "default": "./dist/convex.js"
+    },
+    "./gridcraft.wasm": "./wasm/gridcraft_bg.wasm"
+  },
+  "files": [
+    "dist",
+    "wasm",
+    "NOTICE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-LICENSES.md"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "vitest run",
+    "fixtures": "node test/make-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "exceljs": "^4.4.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
