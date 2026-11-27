@@ -1,16 +1,54 @@
 {
   "name": "pdfcraft-wasm",
-  "version": "0.22.0-0",
+  "version": "0.1.0",
   "description": "Headless PdfCraft tools in WebAssembly: open a PDF, extract text, fill forms, redact, organize pages, render pages to PNG, save. Unofficial.",
   "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "pdfcraft",
+    "pdf",
+    "forms",
+    "redaction",
+    "pdf-render",
+    "text-extraction",
+    "wasm",
+    "webassembly",
+    "headless",
+    "convex"
+  ],
+  "homepage": "https://github.com/hpaul/craft-wasm/tree/main/packages/pdfcraft-wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hpaul/craft-wasm.git",
+    "directory": "packages/pdfcraft-wasm"
+  },
+  "bugs": "https://github.com/hpaul/craft-wasm/issues",
+  "upstream": {
+    "pdfcraft": "v0.22.0"
+  },
   "type": "module",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
-    "./convex": { "types": "./dist/convex.d.ts", "default": "./dist/convex.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./convex": {
+      "types": "./dist/convex.d.ts",
+      "default": "./dist/convex.js"
+    },
     "./pdfcraft.wasm": "./wasm/pdfcraft_bg.wasm"
   },
-  "files": ["dist", "wasm", "NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-LICENSES.md"],
+  "files": [
+    "dist",
+    "wasm",
+    "NOTICE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-LICENSES.md"
+  ],
   "scripts": {
     "prebuild": "rm -rf src/_shared && cp -R ../shared src/_shared",
     "build": "tsc -p .",

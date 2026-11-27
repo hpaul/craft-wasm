@@ -52,6 +52,12 @@ export CARGO_PROFILE_RELEASE_PANIC=abort
 (cd "$src" && cargo build --release --target wasm32-unknown-unknown -p "$app-headless-wasm")
 
 pkg="$root/packages/$app-wasm"
+# Which upstream release is inside, from the submodule's tag: package.json `upstream` and the
+# exported UPSTREAM_VERSION. The package has its own version (semver for our wrapper).
+tag="$(git -C "$upstream" describe --tags --always)"
+node -e 'const fs = require("fs"), [f, app, tag] = process.argv.slice(1), p = JSON.parse(fs.readFileSync(f, "utf8"));
+  p.upstream = { [app]: tag }; fs.writeFileSync(f, JSON.stringify(p, null, 2) + "\n");' "$pkg/package.json" "$app" "$tag"
+printf '// Written by scripts/build.sh from upstream/%s.\nexport const UPSTREAM_VERSION = "%s";\n' "$app" "$tag" > "$pkg/src/_upstream.ts"
 rm -rf "$pkg/wasm"
 wasm-bindgen --target web --out-dir "$pkg/wasm" --out-name "$app" \
   "$src/target/wasm32-unknown-unknown/release/${app//-/_}_headless_wasm.wasm"

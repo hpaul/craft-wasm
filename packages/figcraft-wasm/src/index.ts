@@ -1,6 +1,9 @@
 import * as glue from "../wasm/figcraft.js";
 import { engine, Handle } from "./_shared/engine.js";
 
+/** The upstream release this package's engine is built from, such as "v0.19.1". */
+export { UPSTREAM_VERSION } from "./_upstream.js";
+
 export type CommandInfo = { id: string; label: string; params: string; history: boolean };
 export type ExportFormat = "png" | "jpg" | "webp" | "svg" | "pdf";
 /** The rest of `file.export`'s params: `ids` (default the selection, else the page), `scale`, `size`, … */

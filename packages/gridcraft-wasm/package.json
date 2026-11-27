@@ -1,8 +1,30 @@
 {
   "name": "gridcraft-wasm",
-  "version": "0.19.1-0",
+  "version": "0.1.0",
   "description": "Headless GridCraft spreadsheet engine in WebAssembly: open XLSX, run commands, recalculate, save. Unofficial.",
   "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "gridcraft",
+    "spreadsheet",
+    "xlsx",
+    "excel",
+    "formulas",
+    "csv",
+    "wasm",
+    "webassembly",
+    "headless",
+    "convex"
+  ],
+  "homepage": "https://github.com/hpaul/craft-wasm/tree/main/packages/gridcraft-wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hpaul/craft-wasm.git",
+    "directory": "packages/gridcraft-wasm"
+  },
+  "bugs": "https://github.com/hpaul/craft-wasm/issues",
+  "upstream": {
+    "gridcraft": "v0.19.1"
+  },
   "type": "module",
   "exports": {
     ".": {

@@ -1,6 +1,9 @@
 import * as glue from "../wasm/deckcraft.js";
 import { engine, Handle } from "./_shared/engine.js";
 
+/** The upstream release this package's engine is built from, such as "v0.19.1". */
+export { UPSTREAM_VERSION } from "./_upstream.js";
+
 export type CommandInfo = { id: string; label: string; params: string; enabled: boolean; [k: string]: unknown };
 export type Format = "pptx" | "potx" | "ppsx" | "pdf" | "deckcraft" | "outline" | "rtf";
 

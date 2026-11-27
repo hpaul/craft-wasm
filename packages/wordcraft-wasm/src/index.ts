@@ -1,6 +1,9 @@
 import * as glue from "../wasm/wordcraft.js";
 import { engine, Handle } from "./_shared/engine.js";
 
+/** The upstream release this package's engine is built from, such as "v0.19.1". */
+export { UPSTREAM_VERSION } from "./_upstream.js";
+
 export type CommandInfo = { id: string; label: string; location: string; shortcut: string; params: string; mutates: boolean };
 export type Format = "docx" | "dotx" | "pdf" | "odt" | "rtf" | "html" | "md" | "txt" | "json";
 

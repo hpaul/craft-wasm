@@ -1,0 +1,22 @@
+# Changelog
+
+Each package has its own version ([semver](https://semver.org) for this wrapper). The upstream release inside is in its `package.json` (`upstream`) and exported as `UPSTREAM_VERSION`. A new upstream release is a minor version (0.2.0); a fix in the wrapper alone is a patch (0.1.1).
+
+## 0.1.0 (2026-11-27)
+
+First release of all five packages.
+
+| Package | Upstream inside | Size (gzip) |
+|---|---|---|
+| `gridcraft-wasm` | GridCraft v0.19.1 | 9.6 MB (3.3 MB) |
+| `deckcraft-wasm` | DeckCraft v0.19.1 | 19.6 MB (8.7 MB) |
+| `figcraft-wasm` | FigCraft v0.18.1 | 21.6 MB (7.6 MB) |
+| `wordcraft-wasm` | WordCraft v0.19.1 | 26.9 MB (10.2 MB) |
+| `pdfcraft-wasm` | PdfCraft v0.22.0 | 37.9 MB (15.6 MB) |
+
+- One API shape in every package: `open` or `create`, `execute(command, params)` over the engine's own command list, `save`, `render` or `export`, `commands()`, `close()`.
+- Runs in Node (`/node`), Convex in both runtimes (`/convex`), Cloudflare Workers and browsers (`initAsync`).
+- Each engine is built from its upstream git submodule at the release tag, with the craft-fonts commit that release embeds, and upstream's own `Cargo.lock`.
+- PdfCraft needs a 37-line build-time patch so its tools open and save from bytes ([patches/README.md](patches/README.md)). Tools that read a second file from a path (`doc_combine`, `page_insert_file`) don't work.
+- Built for size (`opt-level = "s"`, full LTO, `wasm-opt -Oz`), keeping function names for readable crash traces.
+- Each package ships upstream's `NOTICE` and licences, and `THIRD-PARTY-LICENSES.md` for every crate in its `.wasm`.

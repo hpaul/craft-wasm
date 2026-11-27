@@ -1,6 +1,9 @@
 import * as glue from "../wasm/pdfcraft.js";
 import { engine, Handle } from "./_shared/engine.js";
 
+/** The upstream release this package's engine is built from, such as "v0.19.1". */
+export { UPSTREAM_VERSION } from "./_upstream.js";
+
 /** A PdfCraft tool: its id, what it does, and the JSON Schema of its params. */
 export type CommandInfo = { id: string; title: string; description: string; input_schema: Record<string, unknown> };
 /** A PNG part of a tool's output (base64 `data`). */

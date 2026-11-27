@@ -1,6 +1,9 @@
 import * as glue from "../wasm/gridcraft.js";
 import { engine, Handle } from "./_shared/engine.js";
 
+/** The upstream release this package's engine is built from, such as "v0.19.1". */
+export { UPSTREAM_VERSION } from "./_upstream.js";
+
 export type CommandInfo = { id: string; label: string; params: string; enabled: boolean; [k: string]: unknown };
 export type Format = "xlsx" | "csv" | "tsv" | "json" | "html" | "pdf";
 /** Print options for `save("pdf", …)`, as `file.exportPdf` takes them. */

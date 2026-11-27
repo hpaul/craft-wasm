@@ -13,3 +13,5 @@ packages/*/LICENSE-*
 packages/*/THIRD-PARTY-LICENSES.md
 # Copied from packages/shared by each package's build.
 packages/*/src/_shared
+# Written by scripts/build.sh from the submodule's tag.
+packages/*/src/_upstream.ts

@@ -1,16 +1,54 @@
 {
   "name": "deckcraft-wasm",
-  "version": "0.19.1-0",
+  "version": "0.1.0",
   "description": "Headless DeckCraft presentation engine in WebAssembly: open PPTX, run commands, render slides to PNG, save PPTX or PDF. Unofficial.",
   "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "deckcraft",
+    "presentation",
+    "pptx",
+    "powerpoint",
+    "slides",
+    "pdf",
+    "wasm",
+    "webassembly",
+    "headless",
+    "convex"
+  ],
+  "homepage": "https://github.com/hpaul/craft-wasm/tree/main/packages/deckcraft-wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hpaul/craft-wasm.git",
+    "directory": "packages/deckcraft-wasm"
+  },
+  "bugs": "https://github.com/hpaul/craft-wasm/issues",
+  "upstream": {
+    "deckcraft": "v0.19.1"
+  },
   "type": "module",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
-    "./convex": { "types": "./dist/convex.d.ts", "default": "./dist/convex.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./convex": {
+      "types": "./dist/convex.d.ts",
+      "default": "./dist/convex.js"
+    },
     "./deckcraft.wasm": "./wasm/deckcraft_bg.wasm"
   },
-  "files": ["dist", "wasm", "NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-LICENSES.md"],
+  "files": [
+    "dist",
+    "wasm",
+    "NOTICE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-LICENSES.md"
+  ],
   "scripts": {
     "prebuild": "rm -rf src/_shared && cp -R ../shared src/_shared",
     "build": "tsc -p .",

@@ -1,16 +1,54 @@
 {
   "name": "figcraft-wasm",
-  "version": "0.18.1-0",
+  "version": "0.1.0",
   "description": "Headless FigCraft design engine in WebAssembly: frames, auto layout, components; open .fig/.sketch/.penpot/SVG, export PNG, SVG or PDF. Unofficial.",
   "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "figcraft",
+    "design",
+    "figma",
+    "auto-layout",
+    "svg",
+    "html",
+    "wasm",
+    "webassembly",
+    "headless",
+    "convex"
+  ],
+  "homepage": "https://github.com/hpaul/craft-wasm/tree/main/packages/figcraft-wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hpaul/craft-wasm.git",
+    "directory": "packages/figcraft-wasm"
+  },
+  "bugs": "https://github.com/hpaul/craft-wasm/issues",
+  "upstream": {
+    "figcraft": "v0.18.1"
+  },
   "type": "module",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
-    "./convex": { "types": "./dist/convex.d.ts", "default": "./dist/convex.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./convex": {
+      "types": "./dist/convex.d.ts",
+      "default": "./dist/convex.js"
+    },
     "./figcraft.wasm": "./wasm/figcraft_bg.wasm"
   },
-  "files": ["dist", "wasm", "NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-LICENSES.md"],
+  "files": [
+    "dist",
+    "wasm",
+    "NOTICE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-LICENSES.md"
+  ],
   "scripts": {
     "prebuild": "rm -rf src/_shared && cp -R ../shared src/_shared",
     "build": "tsc -p .",
