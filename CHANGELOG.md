@@ -2,6 +2,19 @@
 
 Each package has its own version ([semver](https://semver.org) for this wrapper). The upstream release inside is in its `package.json` (`upstream`) and exported as `UPSTREAM_VERSION`. A new upstream release is a minor version (0.2.0); a fix in the wrapper alone is a patch (0.1.1).
 
+## pdfcraft-wasm 0.2.0 (2026-11-27)
+
+PdfCraft's tools that read and write files now work.
+
+- Built for WASI (`wasm32-wasip1`) with plain C exports instead of wasm-bindgen, and run with a WASI written in JavaScript ([browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim) 0.4.2, a new dependency).
+- `files`: a store in memory that the tools see as `/`, with `write`, `read`, `list`, `remove` and `exists`; it survives a crash and restart. `init(module, { files })` takes your own.
+- `doc_combine`, `page_insert_file`, `attachment_add`, `doc_batch` and `out_dir` in `page_extract` and `doc_split` work on it; `execute(tool, params, { cwd })` resolves relative paths.
+- `executeAsync(tool, params, { fs, cwd })` works on an async file system (just-bash's `IFileSystem` shape): with JSPI the engine fetches what it opens; without, the paths the params name are loaded first. What the tool writes goes back to `fs`.
+- A crash's error includes the panic message.
+- A second build patch, to `craft-pdf`: it asked the browser for randomness on every WebAssembly target, which panics on WASI (redaction and sanitizing hit it).
+- Same API otherwise; the `.wasm` file keeps its name, so Convex imports stay the same.
+- 38.0 MB (15.6 MB gzip), from 37.9 MB (15.6 MB).
+
 ## 0.1.0 (2026-11-27)
 
 First release of all five packages.

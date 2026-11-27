@@ -1,6 +1,8 @@
 # Built inside the upstream PdfCraft workspace (scripts/build.sh copies this crate to
 # crates/headless-wasm there), so every dependency resolves to upstream's own Cargo.lock.
 # Needs patches/pdfcraft/automation-open-save-bytes.patch (open and save from bytes).
+# Target wasm32-wasip1 with plain C exports (no wasm-bindgen), so the tools that read and write
+# files by path work on the file tree the JavaScript side provides.
 [package]
 name = "pdfcraft-headless-wasm"
 description = "Headless PdfCraft tools for WebAssembly: open, run tools, render pages, save. No UI."
@@ -9,8 +11,8 @@ edition.workspace = true
 license.workspace = true
 publish = false
 
+# Empty, not upstream's: those forbid unsafe code, and a C ABI takes raw pointers from JavaScript.
 [lints]
-workspace = true
 
 [lib]
 crate-type = ["cdylib"]
@@ -19,5 +21,3 @@ crate-type = ["cdylib"]
 pdfcraft-automation = { workspace = true }
 serde_json = { workspace = true }
 base64 = "0.23"
-js-sys = "0.3"
-wasm-bindgen = "0.2"

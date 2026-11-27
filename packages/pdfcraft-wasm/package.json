@@ -1,6 +1,6 @@
 {
   "name": "pdfcraft-wasm",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Headless PdfCraft tools in WebAssembly: open a PDF, extract text, fill forms, redact, organize pages, render pages to PNG, save. Unofficial.",
   "license": "MIT OR Apache-2.0",
   "keywords": [
@@ -59,5 +59,8 @@
     "@types/node": "^24.0.0",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "0.4.2"
   }
 }

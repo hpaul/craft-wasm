@@ -20,6 +20,7 @@ const saved = pdf.save();
 
 `commands()` lists every command with its parameters: the same set PdfCraft's CLI and MCP server use.
 
+- **Files:** tools that take a path (`doc_combine`, `page_insert_file`, `out_dir` …) read and write `files`, a store in memory (`files.write(path, bytes)`, `files.read(path)`). `executeAsync(tool, params, { fs })` works on an async file system instead, such as just-bash's.
 - **Convex:** `import { init } from "pdfcraft-wasm/convex"`, then import the `.wasm` file and pass it to `init`; use a Node action for real files.
 - **Browsers:** `await initAsync(new URL("pdfcraft-wasm/pdfcraft.wasm", import.meta.url))`.
 

@@ -10,7 +10,7 @@ Unofficial. Based on GridCraft, DeckCraft, FigCraft, WordCraft and PdfCraft by t
 | `deckcraft-wasm` | [DeckCraft](https://github.com/storytold/deckcraft) v0.19.1, presentations | pptx, potx, ppsx, ppt | pptx, pdf, outline, rtf; slides as png | 19.6 MB (8.7 MB) |
 | `figcraft-wasm` | [FigCraft](https://github.com/storytold/figcraft) v0.18.1, interface design | figcraft, fig, sketch, penpot, Figma REST json, svg, png, jpg | figcraft; png, jpg, webp, svg, pdf; code (html, css, react, vue, tailwind, swiftui …) | 21.6 MB (7.6 MB) |
 | `wordcraft-wasm` | [WordCraft](https://github.com/storytold/wordcraft) v0.19.1, word processing | docx, dotx, docm, doc, odt, rtf, html, md, txt | docx, pdf, odt, rtf, html, md, txt; pages as png | 26.9 MB (10.2 MB) |
-| `pdfcraft-wasm` | [PdfCraft](https://github.com/storytold/pdfcraft) v0.22.0, PDF tools | pdf (encrypted too) | pdf; pages as png; text, form data | 37.9 MB (15.6 MB) |
+| `pdfcraft-wasm` | [PdfCraft](https://github.com/storytold/pdfcraft) v0.22.0, PDF tools | pdf (encrypted too) | pdf; pages as png; text, form data | 38.0 MB (15.6 MB) |
 
 Every package exposes the engine's whole command list, the same one its CLI and MCP server use: `commands()` returns each command with its parameters (GridCraft 385, DeckCraft 331, FigCraft 643, WordCraft 674; PdfCraft's 216 tools with their JSON Schemas).
 
@@ -62,11 +62,33 @@ pdf.execute("redact_apply");                               // removed from the f
 const saved = pdf.save();
 ```
 
-PdfCraft's tools take `doc`, filled in with the open document. A tool that makes a new document when given no output path (`page_extract`, `doc_split` …) opens it; save it with `save({ doc: id })`. Tools that read a second file from a path (`doc_combine`, `page_insert_file`) don't work: there is no file system.
+PdfCraft's tools take `doc`, filled in with the open document. A tool that makes a new document when given no output path (`page_extract`, `doc_split` …) opens it; save it with `save({ doc: id })`.
 
 Call `close()` on a document when you are done with it. The builds carry only a few fonts (DeckCraft: Inter and BIZ UDPGothic); `addFont(bytes)` in DeckCraft and FigCraft adds the fonts a file names.
 
 Limits come from upstream: GridCraft opens ODS, XLSB and XLS 97 as data (ODS without formulas) and writes none of them; FigCraft's .fig, .sketch and .penpot import is best effort.
+
+## Files
+
+PdfCraft's tools that take a path (`doc_combine`, `page_insert_file`, `attachment_add`, `out_dir` …) read and write `files`, a store in memory:
+
+```ts
+import { files, initNode, Pdf } from "pdfcraft-wasm/node";
+initNode();
+files.write("/in/a.pdf", a);
+files.write("/in/b.pdf", b);
+const pdf = Pdf.open(a, "a.pdf");
+pdf.execute("doc_combine", { paths: ["/in/a.pdf", "/in/b.pdf"], out: "/out/ab.pdf" });
+const ab = files.read("/out/ab.pdf");
+```
+
+`files` has `write`, `read`, `list`, `remove` and `exists`, and keeps its files when the engine restarts after a crash. For files somewhere else, give `executeAsync` an async file system (just-bash's `IFileSystem` fits):
+
+```ts
+await pdf.executeAsync("doc_split", { out_dir: "parts", every: 1 }, { fs, cwd: "/project" });
+```
+
+Where the runtime has JSPI (Node 24, Chrome 137), the engine fetches the files it opens while it runs; elsewhere the paths the params name (`path`, `paths`, `file`, `files`) are loaded first. The files the tool writes go back to `fs`.
 
 ## Convex
 
@@ -112,7 +134,7 @@ await initAsync(new URL("gridcraft-wasm/gridcraft.wasm", import.meta.url));
 
 ## Crashes
 
-A panic in an engine stops its WebAssembly instance. The call throws, the next `create` or `open` starts a fresh instance, and documents from before the crash throw when used.
+A panic in an engine stops its WebAssembly instance. The call throws, the next `create` or `open` starts a fresh instance, and documents from before the crash throw when used. PdfCraft's error includes the panic message.
 
 ## Build
 
@@ -125,11 +147,13 @@ cd packages/gridcraft-wasm
 npm install && npm run build && npm test
 ```
 
-Needs Rust 1.95+ with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` at the version in upstream's `Cargo.lock` (0.2.129), `wasm-opt` and `cargo-about` (`cargo install wasm-opt cargo-about --features cargo-about/cli`). Test files come from other programs: `npm run fixtures` in gridcraft-wasm (exceljs, LibreOffice, msoffcrypto-tool), `uvx --with python-pptx python test/make-fixtures.py` in deckcraft-wasm, the same with `python-docx` in wordcraft-wasm and `reportlab pypdf cryptography` in pdfcraft-wasm.
+Needs Rust 1.95+ with the `wasm32-unknown-unknown` and `wasm32-wasip1` targets, `wasm-bindgen-cli` at the version in upstream's `Cargo.lock` (0.2.129), `wasm-opt` and `cargo-about` (`cargo install wasm-opt cargo-about --features cargo-about/cli`). Test files come from other programs: `npm run fixtures` in gridcraft-wasm (exceljs, LibreOffice, msoffcrypto-tool), `uvx --with python-pptx python test/make-fixtures.py` in deckcraft-wasm, the same with `python-docx` in wordcraft-wasm and `reportlab pypdf cryptography` in pdfcraft-wasm.
 
-**One patch to upstream:** PdfCraft's tool layer opens and saves only through file paths, so the build applies [`patches/pdfcraft/automation-open-save-bytes.patch`](patches/pdfcraft) (37 lines: `open_bytes` and `save_bytes`) to its copy of the source. When a new release breaks it, the build stops and says so; [`patches/README.md`](patches/README.md) explains why it exists and how to update it.
+**PdfCraft is built for WASI** (`wasm32-wasip1`, plain C exports, no wasm-bindgen), so its tools can read and write files by path; the package runs it with a WASI written in JavaScript ([browser_wasi_shim](https://github.com/bjorn3/browser_wasi_shim)). The other four use wasm-bindgen.
 
-The wrapper crate (`crates/<app>-wasm`) is built inside a copy of the upstream workspace, so every dependency version comes from upstream's own lock file. The build is tuned for size (`opt-level = "s"`, full LTO, `wasm-opt -Oz`) and keeps the function-name section, so a crash's stack trace names Rust functions. The packages share their loader and crash handling from `packages/shared`.
+**Two patches, both for PdfCraft:** its tool layer opens and saves only through file paths, so the build applies [`patches/pdfcraft/automation-open-save-bytes.patch`](patches/pdfcraft) (37 lines: `open_bytes` and `save_bytes`) to its copy of the source; and a library it uses (`craft-pdf`) asks the browser for randomness on every WebAssembly target, which panics on WASI, so [`patches/pdfcraft/deps/craft-pdf`](patches/pdfcraft/deps/craft-pdf) limits that to the browser. When a new release breaks one, the build stops and says so; [`patches/README.md`](patches/README.md) explains why each exists and how to update it.
+
+The wrapper crate (`crates/<app>-wasm`) is built inside a copy of the upstream workspace, so every dependency version comes from upstream's own lock file. The build is tuned for size (`opt-level = "s"`, full LTO, `wasm-opt -Oz`) and keeps the function-name section, so a crash's stack trace names Rust functions. The packages share their crash handling, and all but PdfCraft their loader, from `packages/shared`.
 
 ## Licence
 

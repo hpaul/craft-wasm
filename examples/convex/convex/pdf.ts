@@ -2,7 +2,7 @@
 // PdfCraft in a Node action: a PDF made by WordCraft is opened, read, redacted and saved.
 import { init as initWord, Document } from "wordcraft-wasm/convex";
 import wordWasm from "../node_modules/wordcraft-wasm/wasm/wordcraft_bg.wasm";
-import { init, Pdf } from "pdfcraft-wasm/convex";
+import { files, init, Pdf } from "pdfcraft-wasm/convex";
 import wasm from "../node_modules/pdfcraft-wasm/wasm/pdfcraft_bg.wasm";
 import { action } from "./_generated/server";
 
@@ -24,8 +24,15 @@ export const redact = action({
     const saved = p.save();
     const after = Pdf.open(saved, "redacted.pdf");
     const { pages } = after.execute<{ pages: { text: string }[] }>("text_extract");
+    // A tool that reads files by path: two copies combined through the in-memory file store.
+    files.write("/in/a.pdf", saved);
+    files.write("/in/b.pdf", input);
+    p.execute("doc_combine", { paths: ["/in/a.pdf", "/in/b.pdf"], out: "/out/ab.pdf" });
+    const combined = Pdf.open(files.read("/out/ab.pdf")!, "ab.pdf");
+    const combinedPages = combined.execute<{ document: { pages: number } }>("doc_info").document.pages;
     p.close();
     after.close();
-    return { text: pages[0].text.trim(), bytes: saved.length, ms: Date.now() - t };
+    combined.close();
+    return { text: pages[0].text.trim(), bytes: saved.length, combinedPages, ms: Date.now() - t };
   },
 });
