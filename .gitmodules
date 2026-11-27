@@ -16,3 +16,6 @@
 [submodule "upstream/pdfcraft"]
 	path = upstream/pdfcraft
 	url = https://github.com/storytold/pdfcraft.git
+[submodule "upstream/photocraft"]
+	path = upstream/photocraft
+	url = https://github.com/storytold/photocraft.git

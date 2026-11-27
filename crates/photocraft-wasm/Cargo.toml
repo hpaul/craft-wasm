@@ -1,0 +1,26 @@
+# Built inside the upstream PhotoCraft workspace (scripts/build.sh copies this crate to
+# crates/headless-wasm there), so every dependency resolves to upstream's own Cargo.lock.
+# Only the engine, its file formats and the CPU compositor: no UI, no GPU (photocraft-gpu is an
+# optional feature of the automation crate, which this does not use), no MCP server.
+[package]
+name = "photocraft-headless-wasm"
+description = "Headless PhotoCraft engine for WebAssembly: open, run commands, save. No UI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+photocraft-engine = { workspace = true }
+photocraft-io = { workspace = true }
+photocraft-format = { workspace = true }
+photocraft-compose = { workspace = true }
+photocraft-codecs = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = "0.2"

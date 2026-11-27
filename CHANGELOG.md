@@ -2,6 +2,15 @@
 
 Each package has its own version ([semver](https://semver.org) for this wrapper). The upstream release inside is in its `package.json` (`upstream`) and exported as `UPSTREAM_VERSION`. A new upstream release is a minor version (0.2.0); a fix in the wrapper alone is a patch (0.1.1).
 
+## photocraft-wasm 0.1.0 (2026-11-27)
+
+First release: the PhotoCraft photo editor, v0.23.1.
+
+- `Photo.create(options)` and `Photo.open(bytes, name, options)`; `execute(command, params)` over the engine's 1009 commands; `save(format, { quality, lossless, tiffLayers })` for psd, psb, jpg, png, webp, tif, ora, pcraft, gif, bmp; `render(maxSide)` for a PNG preview; `info()`, `warnings()`, `commands()`, `close()`.
+- Built on PhotoCraft's engine, file formats and CPU compositor only (no UI, no GPU, no MCP server), from its byte-level open and export, so no patch to upstream.
+- HEIC/HEIF decoding is not included (an opt-in upstream feature).
+- 24.8 MB (9.2 MB gzip).
+
 ## pdfcraft-wasm 0.2.0 (2026-11-27)
 
 PdfCraft's tools that read and write files now work.

@@ -2,7 +2,7 @@
 
 Headless WebAssembly builds of the open-source [Crafting Apps](https://getartcraft.com/apps) engines, for Node, Convex, Cloudflare Workers and browsers. No UI: open a file, run the engine's commands, save or render.
 
-Unofficial. Based on GridCraft, DeckCraft, FigCraft, WordCraft and PdfCraft by the ArtCraft team; not affiliated with them.
+Unofficial. Based on GridCraft, DeckCraft, FigCraft, WordCraft, PdfCraft and PhotoCraft by the ArtCraft team; not affiliated with them.
 
 | Package | Engine | Reads | Writes | Size (gzip) |
 |---|---|---|---|---|
@@ -11,8 +11,9 @@ Unofficial. Based on GridCraft, DeckCraft, FigCraft, WordCraft and PdfCraft by t
 | `figcraft-wasm` | [FigCraft](https://github.com/storytold/figcraft) v0.18.1, interface design | figcraft, fig, sketch, penpot, Figma REST json, svg, png, jpg | figcraft; png, jpg, webp, svg, pdf; code (html, css, react, vue, tailwind, swiftui …) | 21.6 MB (7.6 MB) |
 | `wordcraft-wasm` | [WordCraft](https://github.com/storytold/wordcraft) v0.19.1, word processing | docx, dotx, docm, doc, odt, rtf, html, md, txt | docx, pdf, odt, rtf, html, md, txt; pages as png | 26.9 MB (10.2 MB) |
 | `pdfcraft-wasm` | [PdfCraft](https://github.com/storytold/pdfcraft) v0.22.0, PDF tools | pdf (encrypted too) | pdf; pages as png; text, form data | 38.0 MB (15.6 MB) |
+| `photocraft-wasm` | [PhotoCraft](https://github.com/storytold/photocraft) v0.23.1, photo editing | psd, psb, jpg, png, webp, tif, gif, bmp, svg, kra, xcf, ora, pdn, Affinity, exr | psd, psb, jpg, png, webp, tif, ora; png preview | 24.8 MB (9.2 MB) |
 
-Every package exposes the engine's whole command list, the same one its CLI and MCP server use: `commands()` returns each command with its parameters (GridCraft 385, DeckCraft 331, FigCraft 643, WordCraft 674; PdfCraft's 216 tools with their JSON Schemas).
+Every package exposes the engine's whole command list, the same one its CLI and MCP server use: `commands()` returns each command with its parameters (GridCraft 385, DeckCraft 331, FigCraft 643, WordCraft 674, PhotoCraft 1009; PdfCraft's 216 tools with their JSON Schemas).
 
 ## Use
 
@@ -62,11 +63,21 @@ pdf.execute("redact_apply");                               // removed from the f
 const saved = pdf.save();
 ```
 
+```ts
+import { initNode, Photo } from "photocraft-wasm/node";
+initNode();
+const p = Photo.open(bytes, "IMG_0001.jpg");
+p.execute("image.imageSize", { width: 1080 });
+p.execute("layer.newAdjustmentLayer.curves", { points: [[0, 0], [64, 56], [192, 204], [255, 255]] });
+const jpg = p.save("jpg", { quality: 85 });
+const preview = p.render(600);                             // PNG, fit in 600 px
+```
+
 PdfCraft's tools take `doc`, filled in with the open document. A tool that makes a new document when given no output path (`page_extract`, `doc_split` …) opens it; save it with `save({ doc: id })`.
 
 Call `close()` on a document when you are done with it. The builds carry only a few fonts (DeckCraft: Inter and BIZ UDPGothic); `addFont(bytes)` in DeckCraft and FigCraft adds the fonts a file names.
 
-Limits come from upstream: GridCraft opens ODS, XLSB and XLS 97 as data (ODS without formulas) and writes none of them; FigCraft's .fig, .sketch and .penpot import is best effort.
+Limits come from upstream: GridCraft opens ODS, XLSB and XLS 97 as data (ODS without formulas) and writes none of them; FigCraft's .fig, .sketch and .penpot import is best effort; PhotoCraft's HEIC decoding is an opt-in upstream feature, left out here. A PhotoCraft document needs about 12 bytes per pixel while open, and some filters two to four times that while they run: resize large photos first.
 
 ## Files
 
@@ -142,7 +153,7 @@ The engines are git submodules under `upstream/`, pinned at their releases, with
 
 ```sh
 git submodule update --init
-scripts/build.sh gridcraft      # or deckcraft, figcraft, wordcraft, pdfcraft → packages/<app>-wasm/wasm
+scripts/build.sh gridcraft      # or deckcraft, figcraft, wordcraft, pdfcraft, photocraft → packages/<app>-wasm/wasm
 cd packages/gridcraft-wasm
 npm install && npm run build && npm test
 ```

@@ -1,0 +1,67 @@
+{
+  "name": "photocraft-wasm",
+  "version": "0.1.0",
+  "description": "Headless PhotoCraft photo editor engine in WebAssembly: open PSD, JPEG, PNG or HEIC, run its 500+ commands (layers, adjustments, filters, type), save PSD, JPEG, PNG or WebP. Unofficial.",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "photocraft",
+    "photo",
+    "image",
+    "psd",
+    "photoshop",
+    "heic",
+    "jpeg",
+    "png",
+    "webp",
+    "layers",
+    "wasm",
+    "webassembly",
+    "headless",
+    "convex"
+  ],
+  "homepage": "https://github.com/hpaul/craft-wasm/tree/main/packages/photocraft-wasm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hpaul/craft-wasm.git",
+    "directory": "packages/photocraft-wasm"
+  },
+  "bugs": "https://github.com/hpaul/craft-wasm/issues",
+  "upstream": {
+    "photocraft": "v0.23.1"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./convex": {
+      "types": "./dist/convex.d.ts",
+      "default": "./dist/convex.js"
+    },
+    "./photocraft.wasm": "./wasm/photocraft_bg.wasm"
+  },
+  "files": [
+    "dist",
+    "wasm",
+    "NOTICE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "THIRD-PARTY-LICENSES.md"
+  ],
+  "scripts": {
+    "prebuild": "rm -rf src/_shared && cp -R ../shared src/_shared",
+    "build": "tsc -p .",
+    "pretest": "npm run prebuild",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
