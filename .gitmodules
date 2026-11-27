@@ -1,0 +1,18 @@
+[submodule "upstream/gridcraft"]
+	path = upstream/gridcraft
+	url = https://github.com/storytold/gridcraft.git
+[submodule "upstream/deckcraft"]
+	path = upstream/deckcraft
+	url = https://github.com/storytold/deckcraft.git
+[submodule "upstream/figcraft"]
+	path = upstream/figcraft
+	url = https://github.com/storytold/figcraft.git
+[submodule "upstream/craft-fonts"]
+	path = upstream/craft-fonts
+	url = https://github.com/storytold/craft-fonts.git
+[submodule "upstream/wordcraft"]
+	path = upstream/wordcraft
+	url = https://github.com/storytold/wordcraft.git
+[submodule "upstream/pdfcraft"]
+	path = upstream/pdfcraft
+	url = https://github.com/storytold/pdfcraft.git

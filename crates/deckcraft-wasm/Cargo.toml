@@ -1,0 +1,21 @@
+# Built inside the upstream DeckCraft workspace (scripts/build.sh copies this crate to
+# crates/headless-wasm there), so every dependency resolves to upstream's own Cargo.lock.
+[package]
+name = "deckcraft-headless-wasm"
+description = "Headless DeckCraft engine for WebAssembly: open, run commands, render, save. No UI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+deckcraft-engine = { workspace = true }
+deckcraft-fonts = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = "0.2"

@@ -1,0 +1,25 @@
+{
+  "name": "figcraft-wasm",
+  "version": "0.18.1-0",
+  "description": "Headless FigCraft design engine in WebAssembly: frames, auto layout, components; open .fig/.sketch/.penpot/SVG, export PNG, SVG or PDF. Unofficial.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
+    "./convex": { "types": "./dist/convex.d.ts", "default": "./dist/convex.js" },
+    "./figcraft.wasm": "./wasm/figcraft_bg.wasm"
+  },
+  "files": ["dist", "wasm", "NOTICE", "LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-LICENSES.md"],
+  "scripts": {
+    "prebuild": "rm -rf src/_shared && cp -R ../shared src/_shared",
+    "build": "tsc -p .",
+    "pretest": "npm run prebuild",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

@@ -1,34 +1,79 @@
 # craft-wasm
 
-Headless WebAssembly builds of the open-source [Crafting Apps](https://getartcraft.com/apps) engines, for Node, Convex, Cloudflare Workers and browsers. No UI: open a file, run commands, save.
+Headless WebAssembly builds of the open-source [Crafting Apps](https://getartcraft.com/apps) engines, for Node, Convex, Cloudflare Workers and browsers. No UI: open a file, run the engine's commands, save or render.
 
-Unofficial. Based on GridCraft by the ArtCraft team; not affiliated with them.
+Unofficial. Based on GridCraft, DeckCraft, FigCraft, WordCraft and PdfCraft by the ArtCraft team; not affiliated with them.
 
-| Package | Engine | Upstream tag | Size |
-|---|---|---|---|
-| `gridcraft-wasm` | [GridCraft](https://github.com/storytold/gridcraft): spreadsheets | v0.19.1 | 8.2 MB (3.2 MB gzip) |
+| Package | Engine | Reads | Writes | Size (gzip) |
+|---|---|---|---|---|
+| `gridcraft-wasm` | [GridCraft](https://github.com/storytold/gridcraft) v0.19.1, spreadsheets | xlsx, xls, xlsb, ods, csv, tsv, json | xlsx, csv, tsv, json, html, pdf | 9.6 MB (3.3 MB) |
+| `deckcraft-wasm` | [DeckCraft](https://github.com/storytold/deckcraft) v0.19.1, presentations | pptx, potx, ppsx, ppt | pptx, pdf, outline, rtf; slides as png | 19.6 MB (8.7 MB) |
+| `figcraft-wasm` | [FigCraft](https://github.com/storytold/figcraft) v0.18.1, interface design | figcraft, fig, sketch, penpot, Figma REST json, svg, png, jpg | figcraft; png, jpg, webp, svg, pdf; code (html, css, react, vue, tailwind, swiftui …) | 21.6 MB (7.6 MB) |
+| `wordcraft-wasm` | [WordCraft](https://github.com/storytold/wordcraft) v0.19.1, word processing | docx, dotx, docm, doc, odt, rtf, html, md, txt | docx, pdf, odt, rtf, html, md, txt; pages as png | 26.9 MB (10.2 MB) |
+| `pdfcraft-wasm` | [PdfCraft](https://github.com/storytold/pdfcraft) v0.22.0, PDF tools | pdf (encrypted too) | pdf; pages as png; text, form data | 37.9 MB (15.6 MB) |
+
+Every package exposes the engine's whole command list, the same one its CLI and MCP server use: `commands()` returns each command with its parameters (GridCraft 385, DeckCraft 331, FigCraft 643, WordCraft 674; PdfCraft's 216 tools with their JSON Schemas).
 
 ## Use
 
 ```ts
 import { initNode, Workbook } from "gridcraft-wasm/node";
-
 initNode();
-const wb = Workbook.open(bytes, "report.xlsx");   // xlsx, xls, xlsb, ods, csv, tsv, json; add a password if encrypted
+const wb = Workbook.open(bytes, "report.xlsx");            // a password as the third argument if encrypted
 wb.execute("cell.set", { cell: "B2", input: "=SUM(B3:B9)" });
-const xlsx = wb.save();                           // Uint8Array; also "csv", "tsv", "json", "html", "pdf"
-wb.close();
+const pdf = wb.save("pdf", { range: "A1:F20" });
 ```
 
-`commands()` lists all 385 commands with their parameters: the same set the GridCraft CLI and MCP server use. `sheet.read` returns cell values, `cell.get` one cell's formula and style.
+```ts
+import { Deck, initNode } from "deckcraft-wasm/node";
+initNode();
+const deck = Deck.create({ theme: "Nocturne" });
+deck.execute("slide.new", { layout: "titleOnly", title: "Q3 results" });
+const png = deck.render(0, 2);                             // slide 0 at 2 px per point
+const pptx = deck.save("pptx");
+```
 
-Limits come from upstream: ODS, XLSB and XLS 97 open as data (ODS without formulas), and nothing is written back to those formats.
+```ts
+import { Design, initNode } from "figcraft-wasm/node";
+initNode();
+const d = Design.create();
+const { id } = d.execute("frame.create", { x: 0, y: 0, width: 360, height: 200, name: "Card" });
+d.execute("layout.add", { ids: [id], direction: "vertical" });
+const { code } = d.execute("inspect.code", { id, language: "html" });   // auto layout becomes flexbox
+const svg = d.export("svg", { ids: [id] });
+```
+
+```ts
+import { Document, initNode } from "wordcraft-wasm/node";
+initNode();
+const doc = Document.open(bytes, "letter.docx");
+doc.execute("text.insert", { text: "P.S. Bring a water bottle." });
+const pdf = doc.save("pdf");
+const page1 = doc.render(0, 2);
+```
+
+```ts
+import { initNode, Pdf } from "pdfcraft-wasm/node";
+initNode();
+const pdf = Pdf.open(bytes, "slip.pdf");
+pdf.execute("form_fill", { values: { parent: "Ana Pop", consent: true } });
+pdf.execute("redact_mark", { find: "4821-7736" });
+pdf.execute("redact_apply");                               // removed from the file, not covered
+const saved = pdf.save();
+```
+
+PdfCraft's tools take `doc`, filled in with the open document. A tool that makes a new document when given no output path (`page_extract`, `doc_split` …) opens it; save it with `save({ doc: id })`. Tools that read a second file from a path (`doc_combine`, `page_insert_file`) don't work: there is no file system.
+
+Call `close()` on a document when you are done with it. The builds carry only a few fonts (DeckCraft: Inter and BIZ UDPGothic); `addFont(bytes)` in DeckCraft and FigCraft adds the fonts a file names.
+
+Limits come from upstream: GridCraft opens ODS, XLSB and XLS 97 as data (ODS without formulas) and writes none of them; FigCraft's .fig, .sketch and .penpot import is best effort.
 
 ## Convex
 
-Import `gridcraft-wasm/convex` first, then the `.wasm` file, and pass it to `init`. Convex compiles the file into the bundle, in both runtimes.
+Import the package's `/convex` entry first, then its `.wasm` file, and pass it to `init`. Convex compiles the file into the bundle.
 
 ```ts
+"use node";
 import { init, Workbook } from "gridcraft-wasm/convex";
 import wasm from "../node_modules/gridcraft-wasm/wasm/gridcraft_bg.wasm";
 import { action } from "./_generated/server";
@@ -47,12 +92,12 @@ export const total = action({
 });
 ```
 
+- Use Node actions (`"use node"`, 512 MiB, 2 GiB with `node.defaultMemoryMb`). The default runtime runs all three packages, but its 64 MiB fits only small files.
 - The `.wasm` path must be relative: Convex's loader does not resolve package paths (convex 1.51.0).
-- `gridcraft-wasm/convex` must come before the `.wasm` import in `"use node"` files: it adds `Uint8Array.fromBase64`, which Convex's loader needs and Node 24 lacks.
+- The `/convex` entry must come before the `.wasm` import: it adds `Uint8Array.fromBase64`, which Convex's loader needs and Node 24 lacks.
 - Add `convex/wasm.d.ts`: `declare module "*.wasm" { const m: WebAssembly.Module; export default m; }`.
-- The default runtime has 64 MiB of memory; for large files use a Node action (512 MiB, 2 GiB with `node.defaultMemoryMb`).
 
-[`examples/convex`](examples/convex) runs both runtimes.
+[`examples/convex`](examples/convex) runs each package in a Node action, and the first three in the default runtime too. Mind Convex's 230 MB code limit when a project imports several packages.
 
 ## Browser
 
@@ -63,26 +108,29 @@ import { initAsync, Workbook } from "gridcraft-wasm";
 await initAsync(new URL("gridcraft-wasm/gridcraft.wasm", import.meta.url));
 ```
 
-[`examples/browser`](examples/browser) opens a sample, edits cells and shows the result.
+[`examples/browser`](examples/browser) opens a GridCraft sample, edits cells and shows the result.
 
 ## Crashes
 
-A panic in the engine stops the WebAssembly instance. The call throws, the next `create` or `open` starts a fresh instance, and workbooks from before the crash throw when used.
+A panic in an engine stops its WebAssembly instance. The call throws, the next `create` or `open` starts a fresh instance, and documents from before the crash throw when used.
 
 ## Build
 
-Needs Rust 1.95+ with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` at the version in upstream's `Cargo.lock` (0.2.129), `wasm-opt` and `cargo-about` (`cargo install wasm-opt cargo-about --features cargo-about/cli`).
+The engines are git submodules under `upstream/`, pinned at their releases, with `upstream/craft-fonts` at the commit their release builds embed.
 
 ```sh
-scripts/build.sh gridcraft      # upstream at the tag in upstream.txt → packages/gridcraft-wasm/wasm
+git submodule update --init
+scripts/build.sh gridcraft      # or deckcraft, figcraft, wordcraft, pdfcraft → packages/<app>-wasm/wasm
 cd packages/gridcraft-wasm
-npm install && npm run build
-npm run fixtures                # test files from exceljs and LibreOffice (needs soffice, uvx)
-npm test
+npm install && npm run build && npm test
 ```
 
-The wrapper crate is built inside the upstream workspace, so every dependency version comes from upstream's own lock file. The build is tuned for size (`opt-level = "s"`, full LTO, `wasm-opt -Oz`).
+Needs Rust 1.95+ with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` at the version in upstream's `Cargo.lock` (0.2.129), `wasm-opt` and `cargo-about` (`cargo install wasm-opt cargo-about --features cargo-about/cli`). Test files come from other programs: `npm run fixtures` in gridcraft-wasm (exceljs, LibreOffice, msoffcrypto-tool), `uvx --with python-pptx python test/make-fixtures.py` in deckcraft-wasm, the same with `python-docx` in wordcraft-wasm and `reportlab pypdf cryptography` in pdfcraft-wasm.
+
+**One patch to upstream:** PdfCraft's tool layer opens and saves only through file paths, so the build applies [`patches/pdfcraft/automation-open-save-bytes.patch`](patches/pdfcraft) (37 lines: `open_bytes` and `save_bytes`) to its copy of the source. When a new release breaks it, the build stops and says so; [`patches/README.md`](patches/README.md) explains why it exists and how to update it.
+
+The wrapper crate (`crates/<app>-wasm`) is built inside a copy of the upstream workspace, so every dependency version comes from upstream's own lock file. The build is tuned for size (`opt-level = "s"`, full LTO, `wasm-opt -Oz`) and keeps the function-name section, so a crash's stack trace names Rust functions. The packages share their loader and crash handling from `packages/shared`.
 
 ## Licence
 
-MIT OR Apache-2.0, the same as upstream. Each package ships upstream's `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`, plus `THIRD-PARTY-LICENSES.md` listing every crate compiled into the `.wasm`. "ArtCraft" and its logo are trademarks of the ArtCraft team and are not used here.
+MIT OR Apache-2.0, the same as upstream. Each package ships upstream's `NOTICE`, `LICENSE-MIT` and `LICENSE-APACHE`, plus `THIRD-PARTY-LICENSES.md` listing every crate compiled into its `.wasm`; the build fails on any licence not accepted in [`licenses/about.toml`](licenses/about.toml). "ArtCraft" and its logo are trademarks of the ArtCraft team and are not used here.

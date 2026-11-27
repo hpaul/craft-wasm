@@ -14,6 +14,12 @@ accepted = [
   "Unlicense",
   "MPL-2.0",
   "OFL-1.1",
+  # Ubuntu Font Licence: egui's last-resort font, which DeckCraft embeds. Free to redistribute and
+  # embed with the licence text; a modified font may not keep the Ubuntu name.
+  "Ubuntu-font-1.0",
+  # Independent JPEG Group licence (jpeg-encoder, in WordCraft): permissive; the documentation must
+  # say the software is based in part on the IJG's work, which THIRD-PARTY-LICENSES.md carries.
+  "IJG",
   "CDLA-Permissive-2.0",
 ]
 targets = ["wasm32-unknown-unknown"]

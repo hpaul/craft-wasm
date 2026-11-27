@@ -28,7 +28,9 @@
     "THIRD-PARTY-LICENSES.md"
   ],
   "scripts": {
+    "prebuild": "rm -rf src/_shared && cp -R ../shared src/_shared",
     "build": "tsc -p .",
+    "pretest": "npm run prebuild",
     "test": "vitest run",
     "fixtures": "node test/make-fixtures.mjs"
   },

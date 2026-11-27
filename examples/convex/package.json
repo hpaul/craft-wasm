@@ -4,6 +4,10 @@
   "type": "module",
   "dependencies": {
     "convex": "^1.31.0",
-    "gridcraft-wasm": "file:../../packages/gridcraft-wasm"
+    "deckcraft-wasm": "file:../../packages/deckcraft-wasm",
+    "figcraft-wasm": "file:../../packages/figcraft-wasm",
+    "gridcraft-wasm": "file:../../packages/gridcraft-wasm",
+    "pdfcraft-wasm": "file:../../packages/pdfcraft-wasm",
+    "wordcraft-wasm": "file:../../packages/wordcraft-wasm"
   }
 }

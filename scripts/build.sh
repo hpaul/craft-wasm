@@ -1,23 +1,47 @@
 #!/usr/bin/env bash
-# Builds one headless package: fetches the upstream source at its pinned tag, drops our wrapper
-# crate into the upstream workspace (so upstream's Cargo.lock decides every version), compiles
-# to wasm32 and runs wasm-bindgen. Usage: scripts/build.sh gridcraft
+# Builds one headless package from its upstream submodule (upstream/<app>, pinned at a release):
+# mirrors the source into build/<app>, drops our wrapper crate into that workspace (so upstream's
+# Cargo.lock decides every version), compiles to wasm32 and runs wasm-bindgen.
+# Usage: scripts/build.sh gridcraft|deckcraft|figcraft
 set -euo pipefail
 
 app="${1:?usage: scripts/build.sh <app>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-tag="$(sed -n "s/^$app=//p" "$root/upstream.txt")"
-[ -n "$tag" ] || { echo "no tag for $app in upstream.txt" >&2; exit 1; }
+upstream="$root/upstream/$app"
+[ -f "$upstream/Cargo.toml" ] || { echo "upstream/$app is missing: git submodule update --init upstream/$app" >&2; exit 1; }
+echo "upstream/$app at $(git -C "$upstream" describe --tags --always)"
 
-src="$root/build/$app-$tag"
-if [ ! -d "$src" ]; then
-  mkdir -p "$src"
-  curl -sSfL "https://github.com/storytold/$app/archive/refs/tags/$tag.tar.gz" | tar xz -C "$src" --strip-components 1
-fi
-
+# A copy, so the submodule stays clean; target/ is kept between builds.
+src="$root/build/$app"
+mkdir -p "$src"
+rsync -a --delete --exclude .git --exclude /target --exclude /crates/headless-wasm "$upstream/" "$src/"
 rm -rf "$src/crates/headless-wasm"
 cp -R "$root/crates/$app-wasm" "$src/crates/headless-wasm"
 
+# Our patches to upstream (patches/<app>/*.patch, explained in patches/README.md), on the copy only.
+# rsync --delete above restored the pristine source, so each build applies them afresh.
+for p in "$root/patches/$app"/*.patch; do
+  [ -e "$p" ] || continue
+  if ! (cd "$src" && git apply --check "$p" 2>/dev/null); then
+    echo "patches/$app/$(basename "$p") no longer applies to upstream/$app at $(git -C "$upstream" describe --tags --always)." >&2
+    echo "Update it for this release: see patches/README.md." >&2
+    exit 1
+  fi
+  (cd "$src" && git apply "$p")
+  echo "applied patches/$app/$(basename "$p")"
+done
+
+# The fonts upstream's release build embeds (CRAFT_FONTS_DIR): the craft-fonts commit its
+# release.yml pins, taken from the craft-fonts submodule's history (apps pin different commits).
+fonts="$root/upstream/craft-fonts"
+fonts_ref="$(grep -ho -E '(craft-fonts-ref|CRAFT_FONTS_REF): [0-9a-f]{40}' "$upstream/.github/workflows/release.yml" 2>/dev/null | head -1 | awk '{print $2}')"
+fonts_ref="${fonts_ref:-$(git -C "$fonts" rev-parse HEAD)}"
+export CRAFT_FONTS_DIR="$root/build/craft-fonts-$fonts_ref"
+if [ ! -d "$CRAFT_FONTS_DIR" ]; then
+  mkdir -p "$CRAFT_FONTS_DIR"
+  git -C "$fonts" archive "$fonts_ref" | tar -x -C "$CRAFT_FONTS_DIR"
+fi
+echo "craft-fonts at ${fonts_ref:0:7}"
 # The git CLI honours the user's own git config and keys (libgit2 can't follow an ssh insteadOf).
 export CARGO_NET_GIT_FETCH_WITH_CLI=true
 # Sized for download, not for upstream's native speed profile (opt-level 3, thin LTO, 16 units).
@@ -35,8 +59,9 @@ wasm-bindgen --target web --out-dir "$pkg/wasm" --out-name "$app" \
 rm -f "$pkg/wasm/${app}_bg.wasm.d.ts"
 
 # Binaryen's size pass. The features are the ones rustc's wasm32 target emits by default.
+# -g keeps the function-name section, so a crash's stack trace names Rust functions.
 if [ "${WASM_OPT:-1}" = 1 ]; then
-  wasm-opt -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext \
+  wasm-opt -Oz -g --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext \
     --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-simd \
     "$pkg/wasm/${app}_bg.wasm" -o "$pkg/wasm/${app}_bg.wasm"
 fi

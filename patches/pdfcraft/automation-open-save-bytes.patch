@@ -1,0 +1,37 @@
+--- a/crates/automation/src/lib.rs
++++ b/crates/automation/src/lib.rs
+@@ -54,6 +54,7 @@
+ 
+ mod assemble;
+ mod bookmark_io;
++mod craft_wasm;
+ mod dispatch;
+ mod documents;
+ mod error;
+--- a/crates/automation/src/craft_wasm.rs
++++ b/crates/automation/src/craft_wasm.rs
+@@ -0,0 +1,24 @@
++//! Added by craft-wasm (https://github.com/hpaul/craft-wasm) when it builds PdfCraft for
++//! WebAssembly; not part of upstream PdfCraft. A WebAssembly build has no file system, and
++//! `doc_open` and `doc_save` take paths, so these two open and save from bytes instead. Every
++//! other tool then works on the document by its id, as it does after `doc_open`.
++
++use super::{Arc, Automation, DocId, Result, Value, failed, summary};
++
++impl Automation {
++    /// Opens a PDF from its bytes, as `doc_open` does from a path, and returns the same summary
++    /// (`doc` is the id the other tools take).
++    pub fn open_bytes(&mut self, name: &str, bytes: Vec<u8>, password: Option<&str>) -> Result<Value> {
++        let id = self.session.open(name.to_string(), None, Arc::new(bytes), password).map_err(failed)?;
++        let doc = self.session.get(id).ok_or_else(|| failed("the document vanished"))?;
++        Ok(summary(doc))
++    }
++
++    /// A document's bytes, as `doc_save` would write them: `full` rewrites the file, otherwise the
++    /// changes are appended to the original (an incremental save). The document stays open.
++    pub fn save_bytes(&mut self, doc: u64, full: bool) -> Result<Vec<u8>> {
++        let id = DocId(doc);
++        let bytes = if full { self.session.save_full_bytes(id) } else { self.session.save_bytes(id) }.map_err(failed)?;
++        Ok(bytes.as_ref().clone())
++    }
++}

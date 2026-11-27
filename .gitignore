@@ -11,3 +11,5 @@ packages/*/dist
 packages/*/NOTICE
 packages/*/LICENSE-*
 packages/*/THIRD-PARTY-LICENSES.md
+# Copied from packages/shared by each package's build.
+packages/*/src/_shared

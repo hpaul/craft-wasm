@@ -8,8 +8,14 @@
  * @module
  */
 
+import type * as deck from "../deck.js";
+import type * as deckEdge from "../deckEdge.js";
+import type * as design from "../design.js";
+import type * as designEdge from "../designEdge.js";
+import type * as document from "../document.js";
 import type * as edge from "../edge.js";
 import type * as node from "../node.js";
+import type * as pdf from "../pdf.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +24,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  deck: typeof deck;
+  deckEdge: typeof deckEdge;
+  design: typeof design;
+  designEdge: typeof designEdge;
+  document: typeof document;
   edge: typeof edge;
   node: typeof node;
+  pdf: typeof pdf;
 }>;
 
 /**
